@@ -47,7 +47,9 @@ The project is fully containerized, with all needed images on Dockerhub. Both AR
 
 	**IMPORTANT**: It can take 2-3 minutes for the MySQL container to fully load on the first run. Until then, the API will be unreachable.
 
-That's it.
+That's it
+
+**Note: For custom network configurations (e.g. run your containers on different ports, or your containers will run on a remote machine), see section [Custom Docker network configuration](#custom-docker-network-configuration)
 
 ## Quickstart (Manual)
 
@@ -216,6 +218,110 @@ For the non-Docker route:
 2. Open `http://127.0.0.1:8080` in your browser.
 
 (see [Web Client README](client/web-client/README.md) for further info.)
+
+## Custom Docker network customization
+
+### **I want to run the containers on a different machine than the one I will access them from**
+
+By default, JavaScript sends fetch requests to the FastAPI server at `http://127.0.0.1:8000`.
+
+**Important:** JavaScript executes in the user's browser, not inside the web-client container. Therefore, `127.0.0.1` refers to the machine running the browser.
+
+If you wish to run your containers on a remote machine that you access via an IP address, do the following:
+
+1. Edit `client/web-client/config.json` and update the API hostname. For example, if your containers are running on `192.20.5.1`:
+
+    ```json
+    {
+      "api_base_url": "http://192.20.5.1:8000"
+    }
+    ```
+
+2. Ensure your containers are up and running:
+
+    ```bash
+    docker compose up -d
+    ```
+
+3. Copy the configuration file onto the `ruslovar-client` container:
+
+    ```bash
+    docker cp ./client/web-client/config.json ruslovar-client:/usr/share/nginx/html/config.json
+    ```
+
+4. No Nginx reload is necessary. The updated JSON file will be served automatically.
+
+**Note:** Ensure that the FastAPI server allows requests from the web client's origin through its CORS configuration.
+
+### **I want to expose my containers on different ports**
+
+By default, the following ports will be exposed on the machine running the Docker network:
+
+- `8000` (FastAPI server)
+- `8080` (web client)
+- `3306` (MySQL server)
+
+#### Run web-client (Nginx server) on a port other than `8080`
+
+For example, suppose you want to run the web client on port `8092` rather than `8080`:
+
+1. Edit `compose.yml` (in the repository root) and update the **first part** of the `ports` mapping in the `web-client` section (the port before `:`):
+
+    ```yaml
+    web-client:
+      image: ikzv/ruslovar-client:latest
+      restart: unless-stopped
+      container_name: ruslovar-client
+      ports:
+        - "8092:80"
+      depends_on:
+        - api
+    ```
+
+2. Recreate your containers:
+
+    ```bash
+    docker compose up -d
+    ```
+
+#### Run FastAPI server on a port other than `8000`
+
+For example, suppose you want to run the FastAPI server on port `8002` rather than `8000`:
+
+1. Edit `compose.yml` (in the repository root) and update the **first part** of the `ports` mapping in the `api` section (the port before `:`):
+
+    ```yaml
+    api:
+      image: ikzv/ruslovar-api:latest
+      restart: unless-stopped
+      container_name: ruslovar-api
+      ports:
+        - "8002:8000"
+    ```
+
+2. Edit `client/web-client/config.json` and update the API hostname and port. The example below assumes you are accessing the containers from the same machine on which Docker is running:
+
+    ```json
+    {
+      "api_base_url": "http://127.0.0.1:8002"
+    }
+    ```
+
+    If accessing from another machine, replace `127.0.0.1` with the Docker host's IP address.
+
+3. Ensure your containers are up and running:
+
+    ```bash
+    docker compose up -d
+    ```
+
+4. Copy the configuration file onto the `ruslovar-client` container:
+
+    ```bash
+    docker cp ./client/web-client/config.json ruslovar-client:/usr/share/nginx/html/config.json
+    ```
+
+**Important: Do not restart the Docker container or it will overwrite your changes.** Changes made directly inside a running container are not persistent. Recreating the container will discard those changes. Keep a backup of your configuration file and reapply it after recreating the container.
 
 ## Documentation
 
