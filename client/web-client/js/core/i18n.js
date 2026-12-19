@@ -17,6 +17,8 @@
  * Dependencies:
  *   - core/view-registry.js (getViewById)
  *   - core/utils/template-engine.js (TemplateEngine)
+ *   - core/utils/general-utils.js (deepMergePlainObjects: for merging all main i18n
+ *                                  dictionaries into SHARED_STRINGS)
  */
 
 import {
@@ -26,6 +28,15 @@ import {
 import {
     TemplateEngine
 } from './utils/template-engine.js';
+
+import {
+    deepMergePlainObjects
+} from './utils/general-utils.js';
+
+// i18n strings for the file browser module.
+import {
+    FILE_BROWSER_STRINGS,
+} from './dom/components/file-browser-modal.js';
 
 /*
  * Delimiters for template placeholders in localized strings.
@@ -182,7 +193,7 @@ const I18N_ATTRIBUTE_HANDLERS = {
  *     String tables for each supported language. Keys use dot notation
  *     for nested objects.
  */
-const SHARED_STRINGS = {
+const APP_STRINGS = {
     ru: {
         page_title: 'Веб-клиент Ruslovar',
         select_language: 'Выбор языка',
@@ -258,6 +269,16 @@ const SHARED_STRINGS = {
         error_view_failed_hint: 'Try selecting a different view.',
     },
 };
+
+/**
+ * Other dictionaries to support.
+ */
+const EXTRA_DICTIONARIES = [FILE_BROWSER_STRINGS];
+
+/**
+ * Merge of all the dictionaries.
+ */
+const SHARED_STRINGS = deepMergePlainObjects(APP_STRINGS, ...EXTRA_DICTIONARIES);
 
 /**
  * Supported language codes.
