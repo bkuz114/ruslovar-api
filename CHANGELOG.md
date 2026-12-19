@@ -5,6 +5,30 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.1.0] - 2026-12-18
+
+### Added
+
+- **web-client**:
+    - **File browser:** Web client: drill in file browser for selecting a curated set of example files in multi-noun mode. (9404cf7, f8b1246, eb42aee). 
+    - **Collapsible panel module:** a dedicated, shared collapsible panel DOM component (rather than inlining collapsible panel behaviour in multiplie views) (af03214, 25df16b). Multiple follow up commits to refine the collapsible panel (c2c8ccd, 891780c, 83aac7d, 2ba6864, c11cd54, e4666e8e, 9382c68, 955fce9, fec559e)         
+    - **config.json:** A default config.json file now ships with the project, to allow for specifying custom host and port for FastAPI backend (previously, user had to create their own if they wished to deviate from http://127.0.0.1:8000) (c55f46d) 
+    - **i18n:** i18n now supports attribute exclusions with regex (ce585ab).
+- **docker**:
+    - ruslovar-client docker images now have vim to assist in debugging in offline setups (2874e0a)
+- **GitHub Actions:** Initial GitHub actions workflow for automating multi-arch Docker image builds for ruslovar-api and ruslovar-client (1c3daa8)
+- **database setup**: added custom entry col to database setup script (480064b)
+
+### Changed
+
+- root match containers switched from stack to tab view in batch noun view (1acbc2d)
+- Documentation: README updated with instructions for custom networking setups when using Docker deployment (9bd8969)
+- Various styling changes (default padding for collapsible panel, fixing padding on match containers in batch view, etc.) (0aa39c9, 4bd0276,   
+
+### Fixed
+
+- Numerous web client fixes. Notably, the file browser (for selecting pre-made example files in multi-noun noun mode) has fixes it string displays (previously, no localized strings of any kind were displaying) (07b65de)
+
 ## [3.0.0] - 2026-09-03
 
 ### Added
