@@ -219,7 +219,7 @@ For the non-Docker route:
 
 (see [Web Client README](client/web-client/README.md) for further info.)
 
-## Custom Docker network customization
+## Custom Docker network configuration
 
 The containerized setup includes three containers:
 
