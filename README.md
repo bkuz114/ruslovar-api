@@ -252,8 +252,6 @@ If you wish to run your containers on a remote machine that you access via an IP
     }
     ```
 
-    (note: the web-client container `client/web-client/config.json`
-
 2. If your containers are already running, recreate the web-client service to ensure you get the local changes:
 
     ```bash
