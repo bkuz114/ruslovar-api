@@ -49,7 +49,7 @@ The project is fully containerized, with all needed images on Dockerhub. Both AR
 
 That's it
 
-**Note: For custom network configurations (e.g. run your containers on different ports, or your containers will run on a remote machine), see section [Custom Docker network configuration](#custom-docker-network-configuration)
+**Note: For custom network configurations (e.g. binding the containers to different local ports, accessing the containers on a remote machine rather than 127.0.0.1), see section [Custom Docker network configuration](#custom-docker-network-configuration)
 
 ## Quickstart (Manual)
 
@@ -221,9 +221,24 @@ For the non-Docker route:
 
 ## Custom Docker network customization
 
+The containerized setup includes three containers:
+
+1. `ruslovar-db` (MySql service running the modified sshra database)
+2. `ruslovar-api` (FastAPI server)
+3. `ruslovar-client` (the web client you will access in your browser)
+
+All three containers run in the same Docker network.
+
+The images that get pulled from Dockerhub when you create the containers assume that this Docker network will be built on the **same machine** that you are accessing the web client from. It also defaults to binding to the following ports on the machine the containers are built on:
+
+1. 8000 (`ruslovar-api`: the FastAPI server)
+2. 8080 (`ruslovar-client`: the web client)
+
+If you wish to alter this setup, see the instructions below.
+
 ### **I want to run the containers on a different machine than the one I will access them from**
 
-By default, JavaScript sends fetch requests to the FastAPI server at `http://127.0.0.1:8000`.
+By default, the web client sends HTTP requests to the FastAPI server at `http://127.0.0.1:8000`. This URL is determined via `client/web-client/config.json` which is bind-mounted into the web client's container.
 
 **Important:** JavaScript executes in the user's browser, not inside the web-client container. Therefore, `127.0.0.1` refers to the machine running the browser.
 
@@ -237,25 +252,27 @@ If you wish to run your containers on a remote machine that you access via an IP
     }
     ```
 
+    (note: the web-client container `client/web-client/config.json`
+
 2. If your containers are already running, recreate the web-client service to ensure you get the local changes:
 
     ```bash
     docker compose up -d --force-recreate web-client
     ```
 
-**Note:** Ensure that the FastAPI server allows requests from the web client's origin through its CORS configuration.
-
 ### **I want to expose my containers on different ports**
 
-By default, the following ports will be exposed on the machine running the Docker network:
+By default, the Docker containers will attempt to bind to the following ports on the machine running the Docker network:
 
 - `8000` (FastAPI server)
 - `8080` (web client)
 - `3306` (MySQL server)
 
-#### Run web-client (Nginx server) on a port other than `8080`
+If these ports are already in use on the machine where you will run the containers, you can update them using the instructions below.
 
-For example, suppose you want to run the web client on port `8092` rather than `8080`:
+#### Bind the web client's container to a local port other than `8080`
+
+For example, suppose you want to bind the web client's container to port `8092` rather than `8080`:
 
 1. Edit `compose.yml` (in the repository root) and update the **first part** of the `ports` mapping in the `web-client` section (the port before `:`):
 
@@ -276,9 +293,9 @@ For example, suppose you want to run the web client on port `8092` rather than `
     docker compose up -d
     ```
 
-#### Run FastAPI server on a port other than `8000`
+#### Bind the FastAPI container to a local port other than `8000`
 
-For example, suppose you want to run the FastAPI server on port `8002` rather than `8000`:
+For example, suppose you want to bind the FastAPI server container to port `8002` rather than `8000`:
 
 1. Edit `compose.yml` (in the repository root) and update the **first part** of the `ports` mapping in the `api` section (the port before `:`):
 
@@ -291,7 +308,7 @@ For example, suppose you want to run the FastAPI server on port `8002` rather th
         - "8002:8000"
     ```
 
-2. Edit `client/web-client/config.json` and update the API hostname and port. The example below assumes you are accessing the containers from the same machine on which Docker is running:
+2. Edit `client/web-client/config.json` and update the URL for HTTP requests to the FastAPI server to reflect the port change:
 
     ```json
     {
@@ -299,7 +316,7 @@ For example, suppose you want to run the FastAPI server on port `8002` rather th
     }
     ```
 
-    If accessing from another machine, replace `127.0.0.1` with the Docker host's IP address.
+    (Note: The example above assumes you are accessing the containers from the same machine where the Docker network is. If you are accessing from another machine, replace `127.0.0.1` with the Docker host's IP address.)
 
 3. If your containers are already running, recreate the web-client service to ensure you get the local changes:
 
