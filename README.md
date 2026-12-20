@@ -237,19 +237,11 @@ If you wish to run your containers on a remote machine that you access via an IP
     }
     ```
 
-2. Ensure your containers are up and running:
+2. If your containers are already running, recreate the web-client service to ensure you get the local changes:
 
     ```bash
-    docker compose up -d
+    docker compose up -d --force-recreate web-client
     ```
-
-3. Copy the configuration file onto the `ruslovar-client` container:
-
-    ```bash
-    docker cp ./client/web-client/config.json ruslovar-client:/usr/share/nginx/html/config.json
-    ```
-
-4. No Nginx reload is necessary. The updated JSON file will be served automatically.
 
 **Note:** Ensure that the FastAPI server allows requests from the web client's origin through its CORS configuration.
 
@@ -309,19 +301,11 @@ For example, suppose you want to run the FastAPI server on port `8002` rather th
 
     If accessing from another machine, replace `127.0.0.1` with the Docker host's IP address.
 
-3. Ensure your containers are up and running:
+3. If your containers are already running, recreate the web-client service to ensure you get the local changes:
 
     ```bash
-    docker compose up -d
+    docker compose up -d --force-recreate web-client
     ```
-
-4. Copy the configuration file onto the `ruslovar-client` container:
-
-    ```bash
-    docker cp ./client/web-client/config.json ruslovar-client:/usr/share/nginx/html/config.json
-    ```
-
-**Important: Do not restart the Docker container or it will overwrite your changes.** Changes made directly inside a running container are not persistent. Recreating the container will discard those changes. Keep a backup of your configuration file and reapply it after recreating the container.
 
 ## Documentation
 
