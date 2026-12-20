@@ -266,7 +266,6 @@ By default, the Docker containers will attempt to bind to the following ports on
 
 - `8000` (FastAPI server)
 - `8080` (web client)
-- `3306` (MySQL server)
 
 If these ports are already in use on the machine where you will run the containers, you can update them using the instructions below.
 
