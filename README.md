@@ -49,7 +49,7 @@ The project is fully containerized, with all needed images on Dockerhub. Both AR
 
 That's it
 
-**Note: For custom network configurations (e.g. binding the containers to different local ports, accessing the containers on a remote machine rather than 127.0.0.1), see section [Custom Docker network configuration](#custom-docker-network-configuration)
+**For custom network configurations (e.g. binding the containers to different local ports, accessing the containers on a remote machine rather than 127.0.0.1), see section [Custom Docker network configuration](#custom-docker-network-configuration)**
 
 ## Quickstart (Manual)
 
